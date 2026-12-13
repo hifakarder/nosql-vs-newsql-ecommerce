@@ -148,19 +148,6 @@ Execution screenshots, benchmark outputs, raw measurements, and comparison graph
 
 The benchmark results will be generated from actual executions of the Python scripts and database systems.
 
-## 11. Project Status
-
-- [x] Database connections established.
-- [x] E-commerce dataset generated.
-- [x] MongoDB and CockroachDB structures created.
-- [x] Dataset correctness verified.
-- [ ] Read performance benchmarking.
-- [ ] Write performance benchmarking.
-- [ ] Transaction performance benchmarking.
-- [ ] Concurrency testing.
-- [ ] Workload scalability evaluation.
-- [ ] Final performance comparison and visualization.
-
 ## 12. Repository
 
 GitHub: https://github.com/hifakarder/nosql-vs-newsql-ecommerce
