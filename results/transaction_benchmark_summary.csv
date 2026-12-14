@@ -1,0 +1,5 @@
+database,test,operations,successful,rejected,average_ms,median_ms,p95_ms,min_ms,max_ms
+MongoDB,C1 - Successful Purchase,50,50,0,3.26338,3.06555,5.8261,1.8731,9.6969
+CockroachDB,C1 - Successful Purchase,50,50,0,4.221016,3.5568,9.5993,2.5509,13.0491
+MongoDB,C3 - Concurrent Purchase,20,10,10,47.66258,57.13415,64.5996,9.2708,64.9841
+CockroachDB,C3 - Concurrent Purchase,20,10,10,65.786125,75.554,78.3252,21.2278,78.3831

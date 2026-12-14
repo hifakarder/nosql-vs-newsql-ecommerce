@@ -7,7 +7,7 @@ print("Testing MongoDB...")
 
 try:
     mongo_client = MongoClient(
-        "mongodb://localhost:27017",
+        "mongodb://localhost:27017/?replicaSet=rs0",
         serverSelectionTimeoutMS=5000
     )
 

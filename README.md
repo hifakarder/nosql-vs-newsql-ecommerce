@@ -2,19 +2,28 @@
 
 ## 1. Project Overview
 
-This project evaluates the performance and characteristics of two database management systems:
+This project evaluates two database management systems using a simulated e-commerce workload:
 
-- **MongoDB** – a NoSQL document-oriented database.
-- **CockroachDB** – a NewSQL distributed SQL database.
+- **MongoDB 9.0.9** – a NoSQL document-oriented database.
+- **CockroachDB 26.4.2** – a NewSQL distributed SQL database.
 
-Both systems are implemented using a simulated e-commerce workload. The study aims to compare query response time, transaction throughput, data consistency, and workload scalability.
+The study compares database performance and transaction behaviour using equivalent synthetic e-commerce datasets.
+
+The evaluation focuses on:
+- Read query performance.
+- Write operation performance.
+- Purchase transaction performance.
+- Transaction rollback.
+- Concurrent purchase handling.
+- Data correctness and consistency.
 
 ## 2. Research Objectives
 
 1. Design and implement equivalent e-commerce datasets in MongoDB and CockroachDB.
-2. Measure and compare query performance and transaction throughput.
-3. Evaluate data consistency and performance under increasing workloads.
-4. Identify the strengths and limitations of both database systems.
+2. Measure and compare read and write operation latency.
+3. Evaluate transaction processing and rollback behaviour.
+4. Examine inventory integrity under concurrent purchase requests.
+5. Identify the strengths and limitations of both database systems under the tested workload.
 
 ## 3. Technology Stack
 
@@ -23,7 +32,9 @@ Both systems are implemented using a simulated e-commerce workload. The study ai
 | Programming Language | Python 3.14 |
 | NoSQL Database | MongoDB 9.0.9 |
 | NewSQL Database | CockroachDB 26.4.2 |
-| Database Driver | PyMongo, Psycopg |
+| MongoDB Driver | PyMongo |
+| SQL Driver | Psycopg |
+| Data Generation | Faker |
 | Data Analysis | Pandas |
 | Visualization | Matplotlib |
 | Version Control | Git and GitHub |
@@ -41,27 +52,69 @@ A synthetic e-commerce dataset was generated using Python and Faker.
 | Order Items | 6,000 |
 | **Total** | **10,000** |
 
-MongoDB stores order items as embedded documents within orders, while CockroachDB stores them in a separate relational table.
+MongoDB stores order items as embedded documents within order documents, whereas CockroachDB stores order items in a separate relational table.
 
-## 5. Project Structure
+The same logical dataset was implemented in both database systems.
+
+## 5. Database Architecture
+
+### MongoDB
+
+- Database: `ecommerce_db`
+- Collections: `customers`, `products`, `inventory`, `orders`
+- Order items are embedded within order documents.
+- Configured as a single-node replica set (`rs0`) to support multi-document transactions.
+
+### CockroachDB
+
+- Database: `ecommerce_db`
+- Tables: `customers`, `products`, `inventory`, `orders`, `order_items`
+- Order items are stored separately and linked through relational keys.
+- Configured as a local single-node instance.
+
+Both databases were tested locally. CockroachDB's insecure mode was used only for isolated local experimentation and should not be exposed to external networks.
+
+## 6. Project Structure
 
 ```text
 nosql-vs-newsql-ecommerce/
 │
 ├── README.md
 ├── .gitignore
+├── requirements.txt
 ├── seed_data.py
 ├── test_connections.py
 ├── verify_data.py
 │
 ├── benchmarks/
+│   ├── read_benchmark.py
+│   ├── write_benchmark.py
+│   └── transaction_benchmark.py
+│
 ├── results/
+│   ├── read_benchmark_raw.csv
+│   ├── read_benchmark_summary.csv
+│   ├── write_benchmark_raw.csv
+│   ├── write_benchmark_summary.csv
+│   ├── transaction_benchmark_raw.csv
+│   ├── transaction_benchmark_summary.csv
+│   │
 │   └── graphs/
-├── screenshots/
-└── report/
+│       ├── read_latency_comparison.png
+│       ├── write_latency_comparison.png
+│       └── transaction_latency_comparison.png
+│
+└── screenshots/
+    ├── cockroachdb_structure.png
+    ├── database_connections.png
+    ├── data_verification.png
+    ├── final_database_verification.png
+    ├── mongodb_structure.png
+    ├── transaction_benchmark_results.png
+    └── transaction_benchmark_tests.png
 ```
 
-## 6. Prerequisites
+## 7. Prerequisites
 
 Install the following software:
 
@@ -70,9 +123,9 @@ Install the following software:
 - CockroachDB
 - Git
 
-Both database servers should be running locally before executing the Python scripts.
+Both database servers must be running locally before executing the Python scripts.
 
-## 7. Installation
+## 8. Installation
 
 Clone the repository:
 
@@ -88,66 +141,179 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install the required Python packages:
+Install the required dependencies:
 
 ```powershell
-pip install pymongo psycopg[binary] pandas matplotlib faker
+pip install -r requirements.txt
 ```
 
-## 8. Database Configuration
+## 9. Database Configuration
 
-The current local development configuration uses:
+### MongoDB
 
-**MongoDB**
+The benchmark scripts use the following connection URI:
 
 ```text
-mongodb://localhost:27017
+mongodb://localhost:27017/?replicaSet=rs0
 ```
 
-**CockroachDB**
+The MongoDB service must be running, and the single-node replica set must be initialized.
+
+### CockroachDB
+
+The benchmark scripts use:
 
 ```text
 postgresql://root@localhost:26257/ecommerce_db?sslmode=disable
 ```
 
-CockroachDB is currently configured as a local single-node instance using insecure mode for isolated experimentation. Do not expose this configuration to an external network.
+Start the local CockroachDB instance using the appropriate configuration for your installation.
 
-## 9. Execution Instructions
+The connection configuration is intended for local testing only.
+
+## 10. Execution Instructions
 
 ### Step 1: Test Database Connections
 
-```bash
+```powershell
 python test_connections.py
 ```
 
-This checks whether Python can connect to both database systems.
+Checks whether Python can connect to MongoDB and CockroachDB.
 
 ### Step 2: Generate the Dataset
 
-```bash
+```powershell
 python seed_data.py
 ```
 
-This generates and inserts the synthetic e-commerce dataset into both databases.
+Generates and inserts the synthetic e-commerce dataset into both databases.
 
-**Important:** The seeding script checks whether the databases already contain data and will refuse to insert duplicate datasets. Do not run it again on populated databases unless you intentionally reset them.
+**Important:** The seeding script checks whether the databases already contain records and may refuse to insert duplicate datasets. Do not run it again on populated databases unless you intentionally reset them.
 
 ### Step 3: Verify Dataset Correctness
 
-```bash
+```powershell
 python verify_data.py
 ```
 
-This compares records across both databases, including customers, products, inventory, orders, and order items.
+Compares the datasets across both databases, including customers, products, inventory, orders, and order items.
 
-The initial verification completed successfully, with all five dataset comparisons matching.
+Timestamp values are normalized to millisecond precision to account for the difference in date-time storage precision between MongoDB BSON Date and CockroachDB timestamps.
 
-## 10. Experimental Results and Evidence
+The final verification completed successfully, with all five dataset comparisons matching.
 
-Execution screenshots, benchmark outputs, raw measurements, and comparison graphs will be added as the experiments are implemented and completed.
+### Step 4: Execute Read Benchmarks
 
-The benchmark results will be generated from actual executions of the Python scripts and database systems.
+```powershell
+python benchmarks/read_benchmark.py
+```
 
-## 12. Repository
+Evaluates:
+- Product lookup by ID.
+- Product retrieval by category.
 
-GitHub: https://github.com/hifakarder/nosql-vs-newsql-ecommerce
+### Step 5: Execute Write Benchmarks
+
+```powershell
+python benchmarks/write_benchmark.py
+```
+
+Evaluates:
+- Customer insertion.
+- Inventory quantity updates.
+
+### Step 6: Execute Transaction Benchmarks
+
+```powershell
+python benchmarks/transaction_benchmark.py
+```
+
+Evaluates:
+- C1: Successful purchase transactions.
+- C2: Transaction rollback after an intentional failure.
+- C3: Concurrent purchase requests with limited inventory.
+
+The transaction benchmark uses temporary test records and performs cleanup after execution.
+
+## 11. Experimental Results
+
+The following results were obtained from the completed local benchmark experiments. Latency values are in milliseconds (ms).
+
+### 11.1 Read Performance
+
+| Operation | MongoDB Average | CockroachDB Average |
+|---|---:|---:|
+| Product lookup by ID | 0.466 | 0.369 |
+| Products by category | 0.779 | 1.047 |
+
+CockroachDB recorded lower average latency for product lookup by ID, while MongoDB recorded lower average latency for category-based retrieval.
+
+### 11.2 Write Performance
+
+| Operation | MongoDB Average | CockroachDB Average |
+|---|---:|---:|
+| Insert customer | 1.935 | 1.419 |
+| Update inventory | 2.228 | 1.591 |
+
+CockroachDB recorded lower average latency for both tested write operations.
+
+### 11.3 Transaction Performance
+
+| Test | MongoDB Average | CockroachDB Average |
+|---|---:|---:|
+| C1: Successful purchase | 3.263 | 4.221 |
+| C3: Concurrent purchase | 47.663 | 65.786 |
+
+Both databases completed all 50 measured C1 purchase transactions successfully.
+
+For C3, each database received 20 simultaneous purchase requests with only 10 units of inventory available.
+
+| Result | MongoDB | CockroachDB |
+|---|---:|---:|
+| Successful purchases | 10 | 10 |
+| Rejected purchases | 10 | 10 |
+| Final inventory | 0 | 0 |
+
+Both systems also passed the C2 rollback test, maintaining the expected inventory quantity after an intentional transaction failure.
+
+### 11.4 Comparison Graphs
+
+The generated comparison graphs are available in `results/graphs/`:
+
+- `read_latency_comparison.png`
+- `write_latency_comparison.png`
+- `transaction_latency_comparison.png`
+
+Raw benchmark measurements and summary CSV files are available in the `results/` directory.
+
+## 12. Data Verification and Integrity
+
+The final data verification confirmed matching records across all five dataset groups.
+
+| Dataset | MongoDB | CockroachDB | Result |
+|---|---:|---:|---|
+| Customers | 1,000 | 1,000 | Match |
+| Products | 500 | 500 | Match |
+| Inventory | 500 | 500 | Match |
+| Orders | 2,000 | 2,000 | Match |
+| Order Items | 6,000 | 6,000 | Match |
+
+No missing or differing records were detected after timestamp normalization.
+
+The transaction tests also demonstrated successful rollback and correct inventory handling under the tested concurrent purchase workload.
+
+## 13. Experimental Limitations
+
+- Experiments were conducted on local single-node database configurations.
+- The results do not establish multi-node horizontal scalability or high-availability performance.
+- The dataset is synthetic and may not represent every real-world e-commerce workload.
+- Latency measurements reflect the local environment, database drivers, and benchmark implementation.
+- The transaction benchmark uses different connection-management approaches for the two database systems, which should be considered when interpreting latency comparisons.
+- Results are specific to the tested operations and configurations and should not be interpreted as universal database performance rankings.
+
+## 14. Repository
+
+GitHub Repository:
+
+https://github.com/hifakarder/nosql-vs-newsql-ecommerce

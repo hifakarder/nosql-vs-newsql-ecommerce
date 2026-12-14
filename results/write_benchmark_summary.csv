@@ -1,0 +1,5 @@
+database,test,operations,average_ms,median_ms,p95_ms,min_ms,max_ms,sequential_ops_per_second
+MongoDB,B1 - Insert Customer,500,1.934786,1.97605,2.6359,0.9429,3.4503,516.85
+CockroachDB,B1 - Insert Customer,500,1.418983,1.369,1.7649,1.121,6.9345,704.73
+MongoDB,B2 - Update Inventory,500,2.227752,2.13215,2.9366,1.3858,3.9057,448.88
+CockroachDB,B2 - Update Inventory,500,1.590649,1.5136,2.0223,1.1814,8.2118,628.67

@@ -1,0 +1,5 @@
+database,test,operations,average_ms,median_ms,p95_ms,minimum_ms,maximum_ms,sequential_ops_per_second,records_per_query
+MongoDB,A1 - Product Lookup by ID,500,0.4655,0.4387,0.7215,0.3275,1.441,2148.44,1
+CockroachDB,A1 - Product Lookup by ID,500,0.3694,0.3449,0.541,0.2384,2.5282,2707.42,1
+MongoDB,A2 - Product Retrieval by Category,500,0.7791,0.7215,1.1396,0.5625,1.7265,1283.49,59
+CockroachDB,A2 - Product Retrieval by Category,500,1.0471,0.9651,1.4749,0.7807,2.3493,954.98,59

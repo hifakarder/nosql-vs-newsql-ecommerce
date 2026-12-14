@@ -29,13 +29,20 @@ def normalize_value(value):
     if isinstance(value, Decimal128):
         return value.to_decimal()
 
-    # Normalize datetime values to UTC.
+    # Normalize datetime values to UTC and millisecond precision.
     if isinstance(value, datetime):
 
         if value.tzinfo is None:
             value = value.replace(tzinfo=timezone.utc)
 
-        return value.astimezone(timezone.utc)
+        value = value.astimezone(timezone.utc)
+
+        # MongoDB BSON Date stores timestamps to millisecond precision.
+        value = value.replace(
+            microsecond=(value.microsecond // 1000) * 1000
+        )
+
+        return value
 
     return value
 
