@@ -7,15 +7,16 @@ This project evaluates two database management systems using a simulated e-comme
 - **MongoDB 9.0.9** – a NoSQL document-oriented database.
 - **CockroachDB 26.4.2** – a NewSQL distributed SQL database.
 
-The study compares database performance and transaction behaviour using equivalent synthetic e-commerce datasets.
+The study compares their performance, transaction behaviour, and data integrity using equivalent synthetic e-commerce datasets.
 
 The evaluation focuses on:
+
 - Read query performance.
 - Write operation performance.
 - Purchase transaction performance.
 - Transaction rollback.
 - Concurrent purchase handling.
-- Data correctness and consistency.
+- Data correctness and inventory integrity.
 
 ## 2. Research Objectives
 
@@ -23,7 +24,7 @@ The evaluation focuses on:
 2. Measure and compare read and write operation latency.
 3. Evaluate transaction processing and rollback behaviour.
 4. Examine inventory integrity under concurrent purchase requests.
-5. Identify the strengths and limitations of both database systems under the tested workload.
+5. Identify the strengths and limitations of both systems under the tested workload.
 
 ## 3. Technology Stack
 
@@ -37,6 +38,7 @@ The evaluation focuses on:
 | Data Generation | Faker |
 | Data Analysis | Pandas |
 | Visualization | Matplotlib |
+| Notebook Environment | Jupyter Notebook |
 | Version Control | Git and GitHub |
 
 ## 4. Dataset
@@ -50,11 +52,11 @@ A synthetic e-commerce dataset was generated using Python and Faker.
 | Inventory | 500 |
 | Orders | 2,000 |
 | Order Items | 6,000 |
-| **Total** | **10,000** |
+| **Total Logical Records** | **10,000** |
 
 MongoDB stores order items as embedded documents within order documents, whereas CockroachDB stores order items in a separate relational table.
 
-The same logical dataset was implemented in both database systems.
+Both databases contain equivalent logical datasets, although their storage structures differ.
 
 ## 5. Database Architecture
 
@@ -86,10 +88,17 @@ nosql-vs-newsql-ecommerce/
 ├── test_connections.py
 ├── verify_data.py
 │
+├── notebooks/
+│   ├── 01_Database_Setup_and_Data_Verification.ipynb
+│   ├── 02_Read_Performance_Benchmark.ipynb
+│   ├── 03_Write_Performance_Benchmark.ipynb
+│   └── 04_Transaction_Performance_Benchmark.ipynb
+│
 ├── benchmarks/
 │   ├── read_benchmark.py
 │   ├── write_benchmark.py
-│   └── transaction_benchmark.py
+│   ├── transaction_benchmark.py
+│   └── transaction_benchmark_pooled.py
 │
 ├── results/
 │   ├── read_benchmark_raw.csv
@@ -98,6 +107,8 @@ nosql-vs-newsql-ecommerce/
 │   ├── write_benchmark_summary.csv
 │   ├── transaction_benchmark_raw.csv
 │   ├── transaction_benchmark_summary.csv
+│   ├── transaction_benchmark_pooled_raw.csv
+│   ├── transaction_benchmark_pooled_summary.csv
 │   │
 │   └── graphs/
 │       ├── read_latency_comparison.png
@@ -123,7 +134,7 @@ Install the following software:
 - CockroachDB
 - Git
 
-Both database servers must be running locally before executing the Python scripts.
+Both database servers must be running locally before executing the database scripts or notebooks.
 
 ## 8. Installation
 
@@ -147,11 +158,17 @@ Install the required dependencies:
 pip install -r requirements.txt
 ```
 
+If Jupyter Notebook is not included in the installed dependencies, install it separately:
+
+```powershell
+pip install notebook ipykernel
+```
+
 ## 9. Database Configuration
 
 ### MongoDB
 
-The benchmark scripts use the following connection URI:
+Connection URI:
 
 ```text
 mongodb://localhost:27017/?replicaSet=rs0
@@ -161,7 +178,7 @@ The MongoDB service must be running, and the single-node replica set must be ini
 
 ### CockroachDB
 
-The benchmark scripts use:
+Connection URI:
 
 ```text
 postgresql://root@localhost:26257/ecommerce_db?sslmode=disable
@@ -189,7 +206,7 @@ python seed_data.py
 
 Generates and inserts the synthetic e-commerce dataset into both databases.
 
-**Important:** The seeding script checks whether the databases already contain records and may refuse to insert duplicate datasets. Do not run it again on populated databases unless you intentionally reset them.
+**Important:** The seeding script checks whether the databases already contain records and may refuse to insert duplicate datasets. Do not rerun it on populated databases unless you intentionally reset them.
 
 ### Step 3: Verify Dataset Correctness
 
@@ -199,9 +216,7 @@ python verify_data.py
 
 Compares the datasets across both databases, including customers, products, inventory, orders, and order items.
 
-Timestamp values are normalized to millisecond precision to account for the difference in date-time storage precision between MongoDB BSON Date and CockroachDB timestamps.
-
-The final verification completed successfully, with all five dataset comparisons matching.
+Timestamp values are normalized to millisecond precision to account for differences in date-time storage precision.
 
 ### Step 4: Execute Read Benchmarks
 
@@ -225,16 +240,47 @@ Evaluates:
 
 ### Step 6: Execute Transaction Benchmarks
 
+The transaction experiments are implemented in two scripts:
+
 ```powershell
 python benchmarks/transaction_benchmark.py
 ```
 
-Evaluates:
+and:
+
+```powershell
+python benchmarks/transaction_benchmark_pooled.py
+```
+
+The transaction experiments evaluate:
+
 - C1: Successful purchase transactions.
 - C2: Transaction rollback after an intentional failure.
 - C3: Concurrent purchase requests with limited inventory.
 
-The transaction benchmark uses temporary test records and performs cleanup after execution.
+The pooled benchmark results used in Notebook 04 are stored in:
+
+- `results/transaction_benchmark_pooled_raw.csv`
+- `results/transaction_benchmark_pooled_summary.csv`
+
+The benchmark scripts use temporary test records and perform cleanup after execution.
+
+### Step 7: Run the Jupyter Notebooks
+
+Start Jupyter Notebook from the project root:
+
+```powershell
+jupyter notebook
+```
+
+Open the `notebooks/` directory and execute the notebooks in the following order:
+
+1. `01_Database_Setup_and_Data_Verification.ipynb` – tests database connections and verifies dataset records.
+2. `02_Read_Performance_Benchmark.ipynb` – analyses read benchmark measurements.
+3. `03_Write_Performance_Benchmark.ipynb` – analyses write benchmark measurements.
+4. `04_Transaction_Performance_Benchmark.ipynb` – analyses transaction benchmark measurements and outcomes.
+
+The performance analysis notebooks load the existing CSV benchmark results. They do not automatically rerun the database experiments.
 
 ## 11. Experimental Results
 
@@ -267,7 +313,7 @@ CockroachDB recorded lower average latency for both tested write operations.
 
 Both databases completed all 50 measured C1 purchase transactions successfully.
 
-For C3, each database received 20 simultaneous purchase requests with only 10 units of inventory available.
+For C3, each database received 20 concurrent purchase requests with only 10 units of inventory available.
 
 | Result | MongoDB | CockroachDB |
 |---|---:|---:|
@@ -277,9 +323,11 @@ For C3, each database received 20 simultaneous purchase requests with only 10 un
 
 Both systems also passed the C2 rollback test, maintaining the expected inventory quantity after an intentional transaction failure.
 
+C2 is evaluated through transaction correctness rather than the latency summary shown above.
+
 ### 11.4 Comparison Graphs
 
-The generated comparison graphs are available in `results/graphs/`:
+Generated comparison graphs are available in `results/graphs/`:
 
 - `read_latency_comparison.png`
 - `write_latency_comparison.png`
@@ -289,7 +337,7 @@ Raw benchmark measurements and summary CSV files are available in the `results/`
 
 ## 12. Data Verification and Integrity
 
-The final data verification confirmed matching records across all five dataset groups.
+The final data verification confirmed matching logical record counts across all five dataset groups.
 
 | Dataset | MongoDB | CockroachDB | Result |
 |---|---:|---:|---|
