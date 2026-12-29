@@ -21,3 +21,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
